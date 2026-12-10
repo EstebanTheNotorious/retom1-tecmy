@@ -2,7 +2,7 @@
 
 **Rama:** `BryanPR` → `main`
 
-**Título:**
+**Título:** `Reto M1`
 
 ```
 refactor: Refactoring del gestor "La Esquina" con Claude Code - legibilidad, duplicación y linting
