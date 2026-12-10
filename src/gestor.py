@@ -128,64 +128,61 @@ def calcular_importes(precio, cantidad, cliente=""):
     }
 
 
-def registrar_venta(codigo, cantidad, cliente=""):
-    """Registra una venta completa.
+def validar_venta(codigo, cantidad):
+    """Regresa el motivo por el que la venta no procede, o "" si es valida."""
+    if codigo is None or codigo == "":
+        return "codigo vacio"
+    if codigo not in INVENTARIO:
+        return "producto no existe"
+    if cantidad is None or cantidad <= 0:
+        return "cantidad invalida"
+    if INVENTARIO[codigo]["stock"] < cantidad:
+        return "stock insuficiente"
+    return ""
 
-    Esta funcion hace de todo: valida los datos, calcula descuentos e
-    impuestos, descuenta el stock, genera el folio, arma el ticket en
-    texto y guarda el registro en la lista de ventas. Si algo falla
-    regresa None y deja el motivo en ultimo_error.
+
+def armar_ticket(venta):
+    """Arma el ticket en texto plano que se le entrega al cliente."""
+    ticket = "TIENDA LA ESQUINA\n"
+    ticket += "----------------------------\n"
+    ticket += "Folio: " + str(venta["folio"]) + "\n"
+    ticket += venta["nombre"] + " x" + str(venta["cantidad"]) + "\n"
+    ticket += "Subtotal: $" + str(venta["subtotal"]) + "\n"
+    if venta["descuento"] > 0:
+        ticket += "Descuento: -$" + str(venta["descuento"]) + "\n"
+    ticket += "IVA: $" + str(venta["impuesto"]) + "\n"
+    ticket += "TOTAL: $" + str(venta["total"]) + "\n"
+    return ticket
+
+
+def registrar_venta(codigo, cantidad, cliente=""):
+    """Registra una venta: valida, cobra, descuenta stock y genera el ticket.
+
+    Regresa el registro de la venta, o None si no procede (el motivo
+    queda en ultimo_error).
     """
     global contadorVentas, ultimo_error
-    temp2 = None
-    if codigo is not None and codigo != "":
-        if codigo in INVENTARIO:
-            if cantidad is not None and cantidad > 0:
-                if INVENTARIO[codigo]["stock"] >= cantidad:
-                    temp2 = INVENTARIO[codigo]
-                else:
-                    ultimo_error = "stock insuficiente"
-                    return None
-            else:
-                ultimo_error = "cantidad invalida"
-                return None
-        else:
-            ultimo_error = "producto no existe"
-            return None
-    else:
-        ultimo_error = "codigo vacio"
+    error = validar_venta(codigo, cantidad)
+    if error:
+        ultimo_error = error
         return None
+    temp2 = INVENTARIO[codigo]
     importes = calcular_importes(temp2["precio"], cantidad, cliente)
-    aux = importes["subtotal"]
-    desc = importes["descuento"]
-    impuesto = importes["impuesto"]
-    total = importes["total"]
-    # descontar del inventario
     temp2["stock"] = temp2["stock"] - cantidad
     contadorVentas = contadorVentas + 1
-    venta = {}
-    venta["folio"] = contadorVentas
-    venta["codigo"] = codigo
-    venta["nombre"] = temp2["nombre"]
-    venta["cantidad"] = cantidad
-    venta["subtotal"] = round(aux, 2)
-    venta["descuento"] = round(desc, 2)
-    venta["impuesto"] = round(impuesto, 2)
-    venta["total"] = total
-    venta["cliente"] = cliente
-    venta["fecha"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    # armar el ticket en texto plano
-    t = ""
-    t = t + "TIENDA LA ESQUINA\n"
-    t = t + "----------------------------\n"
-    t = t + "Folio: " + str(venta["folio"]) + "\n"
-    t = t + venta["nombre"] + " x" + str(cantidad) + "\n"
-    t = t + "Subtotal: $" + str(venta["subtotal"]) + "\n"
-    if desc > 0:
-        t = t + "Descuento: -$" + str(venta["descuento"]) + "\n"
-    t = t + "IVA: $" + str(venta["impuesto"]) + "\n"
-    t = t + "TOTAL: $" + str(venta["total"]) + "\n"
-    venta["ticket"] = t
+    venta = {
+        "folio": contadorVentas,
+        "codigo": codigo,
+        "nombre": temp2["nombre"],
+        "cantidad": cantidad,
+        "subtotal": round(importes["subtotal"], 2),
+        "descuento": round(importes["descuento"], 2),
+        "impuesto": round(importes["impuesto"], 2),
+        "total": importes["total"],
+        "cliente": cliente,
+        "fecha": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    venta["ticket"] = armar_ticket(venta)
     VENTAS.append(venta)
     return venta
 

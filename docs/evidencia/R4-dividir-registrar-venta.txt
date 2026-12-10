@@ -1,0 +1,24 @@
+## Eslabón 1 — pytest
+26 passed in 0.18s
+
+## Eslabón 2 — pytest
+26 passed in 0.17s
+
+## Eslabón 3 — pytest
+26 passed in 0.20s
+
+## pytest
+..........................                                               [100%]
+26 passed in 0.17s
+
+## ruff check src
+src\almacen.py:15:9: SIM115 Use a context manager for opening files
+src\almacen.py:29:9: SIM115 Use a context manager for opening files
+src\almacen.py:29:20: UP015 [*] Unnecessary mode argument
+src\almacen.py:47:5: N802 Function name `hayArchivo` should be lowercase
+src\almacen.py:49:5: SIM103 Return the condition `bool(os.path.exists(ruta))` directly
+src\gestor.py:26:1: N816 Variable `contadorVentas` in global scope should not be mixedCase
+src\main.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+src\main.py:20:5: C901 `menu` is too complex (17 > 10)
+Found 8 errors.
+[*] 2 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).
