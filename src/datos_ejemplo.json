@@ -1,0 +1,12 @@
+{
+  "inventario": {
+    "A12345": {
+      "codigo": "A12345",
+      "nombre": "Item test",
+      "precio": 100.0,
+      "stock": 100
+    }
+  },
+  "ventas": [],
+  "contador": 0
+}

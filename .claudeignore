@@ -1,0 +1,16 @@
+# Entorno virtual y dependencias instaladas
+.venv/
+venv/
+env/
+
+# Cachés de Python y de las herramientas
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Metadatos de git
+.git/
+
+# Logs de evidencia generados (salidas de pytest/ruff, no son código)
+docs/evidencia/

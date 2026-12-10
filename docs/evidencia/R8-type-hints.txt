@@ -1,0 +1,6 @@
+## pytest
+..........................                                               [100%]
+26 passed in 0.15s
+
+## ruff check src
+All checks passed!

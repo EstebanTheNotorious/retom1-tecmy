@@ -1,0 +1,24 @@
+# Intento A — prompt vago, sin CLAUDE.md
+
+Prompt: "refactoriza src/gestor.py para que quede limpio"
+
+## Tamaño del cambio en un solo paso (gestor.py de main vs. resultado)
+Lineas cambiadas (diff): 317
+
+## pytest sobre el resultado (con tests originales + casos borde)
+26 passed in 0.16s
+
+## ruff check src/gestor.py
+All checks passed!
+
+## Linter silenciado en vez de corregido
+34:contadorVentas = 0  # noqa: N816
+
+## Funciones nuevas creadas de golpe
+47:def _fallar(motivo, resultado):
+57:def _error_alta_producto(codigo, precio, stock):
+113:def _descuento_por_volumen(subtotal):
+120:def _es_cliente_vip(cliente):
+124:def _calcular_importes(precio, cantidad, cliente=""):
+160:def _error_venta(codigo, cantidad):
+173:def _armar_ticket(venta):

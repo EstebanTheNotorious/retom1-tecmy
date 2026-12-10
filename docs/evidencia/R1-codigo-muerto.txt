@@ -1,0 +1,20 @@
+## pytest
+..........................                                               [100%]
+26 passed in 0.18s
+
+## ruff check src
+src\almacen.py:15:9: SIM115 Use a context manager for opening files
+src\almacen.py:29:9: SIM115 Use a context manager for opening files
+src\almacen.py:29:20: UP015 [*] Unnecessary mode argument
+src\almacen.py:47:5: N802 Function name `hayArchivo` should be lowercase
+src\almacen.py:49:5: SIM103 Return the condition `bool(os.path.exists(ruta))` directly
+src\gestor.py:14:1: N816 Variable `contadorVentas` in global scope should not be mixedCase
+src\gestor.py:84:5: C901 `registrar_venta` is too complex (12 > 10)
+src\gestor.py:118:9: SIM108 Use ternary operator `desc = aux * 0.05 if aux >= 500 else 0` instead of `if`-`else`-block
+src\gestor.py:124:5: SIM102 Use a single `if` statement instead of nested `if` statements
+src\gestor.py:125:9: SIM102 Use a single `if` statement instead of nested `if` statements
+src\gestor.py:126:13: SIM102 Use a single `if` statement instead of nested `if` statements
+src\main.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+src\main.py:20:5: C901 `menu` is too complex (17 > 10)
+Found 13 errors.
+[*] 2 fixable with `--fix` (5 unsafe fixes available with `--fix --unsafe-fixes`).

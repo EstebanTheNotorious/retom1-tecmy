@@ -14,6 +14,16 @@ números mágicos, estado global, código muerto, anidamiento excesivo, estilos 
 nombrado mezclados... Tu misión es **mejorarlo sin romperlo**, usando Claude
 Code como asistente.
 
+### Estado tras el reto (rama `BryanPR`)
+
+- `pytest`: **26 passed** (20 originales + 6 de casos borde en
+  `tests/test_casos_borde.py`).
+- `ruff check src`: **All checks passed!** (al inicio: 20 errores).
+- 8 refactorizaciones, una por commit. El detalle, los prompts usados y los
+  intentos fallidos están en [`docs/bitacora.md`](docs/bitacora.md). La
+  reflexión está en [`docs/reflexion.md`](docs/reflexion.md).
+- Configuración para Claude Code: [`CLAUDE.md`](CLAUDE.md) y `.claudeignore`.
+
 ### Estructura del proyecto
 
 ```
@@ -35,6 +45,11 @@ Code como asistente.
 Requiere Python 3.10 o superior.
 
 ```bash
+# 0. Clonar el repositorio y entrar a la rama del reto
+git clone <url-del-repositorio>
+cd reto-refactorizacion
+git checkout BryanPR
+
 # 1. Crear y activar un entorno virtual
 python -m venv .venv
 source .venv/bin/activate        # En Windows: .venv\Scripts\activate
