@@ -8,13 +8,13 @@ import gestor
 
 def guardar_datos(ruta):
     """Guarda el inventario, las ventas y el folio actual en un JSON."""
-    datos = {}
-    datos["inventario"] = gestor.INVENTARIO
-    datos["ventas"] = gestor.VENTAS
-    datos["contador"] = gestor.contador_ventas
-    f = open(ruta, "w", encoding="utf-8")
-    json.dump(datos, f, indent=2, ensure_ascii=False)
-    f.close()
+    datos = {
+        "inventario": gestor.INVENTARIO,
+        "ventas": gestor.VENTAS,
+        "contador": gestor.contador_ventas,
+    }
+    with open(ruta, "w", encoding="utf-8") as archivo:
+        json.dump(datos, archivo, indent=2, ensure_ascii=False)
     return True
 
 
@@ -23,30 +23,24 @@ def cargar_datos(ruta):
 
     Regresa False si el archivo no existe o esta corrupto.
     """
-    if not os.path.exists(ruta):
+    if not existe_archivo(ruta):
         gestor.ultimo_error = "el archivo no existe"
         return False
-    f = open(ruta, "r", encoding="utf-8")
     try:
-        datos = json.load(f)
-    except Exception:
-        f.close()
+        with open(ruta, encoding="utf-8") as archivo:
+            datos = json.load(archivo)
+    except ValueError:
+        # JSONDecodeError y UnicodeDecodeError heredan de ValueError
         gestor.ultimo_error = "archivo corrupto"
         return False
-    f.close()
     gestor.INVENTARIO.clear()
-    for codigo, producto in datos["inventario"].items():
-        gestor.INVENTARIO[codigo] = producto
+    gestor.INVENTARIO.update(datos["inventario"])
     gestor.VENTAS.clear()
-    for venta in datos["ventas"]:
-        gestor.VENTAS.append(venta)
+    gestor.VENTAS.extend(datos["ventas"])
     gestor.contador_ventas = datos.get("contador", 0)
     return True
 
 
 def existe_archivo(ruta):
     """Indica si ya existe el archivo de datos."""
-    if os.path.exists(ruta):
-        return True
-    else:
-        return False
+    return os.path.exists(ruta)
