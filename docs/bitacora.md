@@ -1,7 +1,7 @@
 # Bitácora de refactorización
 
-**Nombre:** Bryan Esteban
-**Matrícula:** _(pendiente)_
+**Nombre:** Bryan Camacho
+**Matrícula:** Next-Gen Coding: Desarrollo de Software con IA Generativa (Virtual) 20261127
 **Fecha:** 10/12/2026
 **Rama:** `BryanPR`
 
