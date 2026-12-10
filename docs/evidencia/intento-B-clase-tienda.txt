@@ -1,0 +1,24 @@
+# Intento B — encapsular el estado global en una clase Tienda
+
+## pytest
+26 passed in 0.19s
+
+## ruff check src
+All checks passed!
+
+## Líneas cambiadas respecto a BryanPR (R8)
+gestor.py: 479
+almacen.py: 90
+reportes.py: 154
+
+## Truco necesario para que los tests sigan leyendo gestor.INVENTARIO / gestor.ultimo_error
+225:def __getattr__(nombre: str) -> Any:
+226-    """Expone el estado de la tienda como atributos de modulo (solo lectura)."""
+227-    if nombre in _ATRIBUTOS_DE_TIENDA:
+228-        return getattr(tienda, _ATRIBUTOS_DE_TIENDA[nombre])
+229-    raise AttributeError(f"module {__name__!r} has no attribute {nombre!r}")
+230-
+
+## Prueba de la trampa: asignar gestor.ultimo_error (como hacía almacen.py)
+tienda.ultimo_error = 'codigo vacio'
+gestor.ultimo_error = 'mensaje viejo'  <- lo que lee main.py
