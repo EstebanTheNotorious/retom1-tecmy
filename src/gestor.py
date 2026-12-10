@@ -5,6 +5,11 @@ lo fueron parchando varias personas, asi que hay de todo un poco.
 """
 
 from datetime import datetime
+from typing import Any
+
+# Un producto o una venta se guardan como diccionarios (asi se guardan en JSON)
+Producto = dict[str, Any]
+Venta = dict[str, Any]
 
 # ---------------------------------------------------------------
 # Reglas de negocio (precios, descuentos e impuestos)
@@ -21,13 +26,13 @@ TASA_DESCUENTO_VIP = 0.02
 # ---------------------------------------------------------------
 # Estado global de la aplicacion (inventario, ventas y contadores)
 # ---------------------------------------------------------------
-INVENTARIO = {}
-VENTAS = []
-contador_ventas = 0
-ultimo_error = ""
+INVENTARIO: dict[str, Producto] = {}
+VENTAS: list[Venta] = []
+contador_ventas: int = 0
+ultimo_error: str = ""
 
 
-def reiniciar_sistema():
+def reiniciar_sistema() -> None:
     """Borra todo el estado del sistema (inventario, ventas y folios)."""
     global contador_ventas, ultimo_error
     INVENTARIO.clear()
@@ -36,7 +41,7 @@ def reiniciar_sistema():
     ultimo_error = ""
 
 
-def agregarProducto(codigo, nombre, precio, stock):
+def agregarProducto(codigo: str, nombre: str, precio: float, stock: int) -> bool:
     """Valida los datos y da de alta un producto en el inventario."""
     global ultimo_error
     if codigo is None or codigo == "":
@@ -60,7 +65,7 @@ def agregarProducto(codigo, nombre, precio, stock):
     return True
 
 
-def eliminar_producto(codigo):
+def eliminar_producto(codigo: str) -> bool:
     """Quita un producto del inventario. Regresa False si no existe."""
     global ultimo_error
     if codigo in INVENTARIO:
@@ -70,7 +75,7 @@ def eliminar_producto(codigo):
     return False
 
 
-def actualizar_stock(codigo, cantidad):
+def actualizar_stock(codigo: str, cantidad: int) -> bool:
     """Suma unidades al stock (o resta si la cantidad es negativa)."""
     global ultimo_error
     if codigo not in INVENTARIO:
@@ -84,13 +89,13 @@ def actualizar_stock(codigo, cantidad):
     return True
 
 
-def buscarProducto(texto):
+def buscarProducto(texto: str) -> list[Producto]:
     """Busca productos cuyo nombre contenga el texto (sin importar mayusculas)."""
     texto = texto.lower()
     return [p for p in INVENTARIO.values() if texto in p["nombre"].lower()]
 
 
-def descuento_por_volumen(subtotal):
+def descuento_por_volumen(subtotal: float) -> float:
     """Descuento segun el monto de la compra (10 %, 5 % o nada)."""
     if subtotal >= UMBRAL_DESCUENTO_ALTO:
         return subtotal * TASA_DESCUENTO_ALTO
@@ -99,12 +104,14 @@ def descuento_por_volumen(subtotal):
     return 0
 
 
-def es_cliente_vip(cliente):
+def es_cliente_vip(cliente: str | None) -> bool:
     """Los clientes cuyo codigo empieza con VIP tienen descuento extra."""
     return bool(cliente) and cliente.startswith(PREFIJO_VIP)
 
 
-def calcular_importes(precio, cantidad, cliente=""):
+def calcular_importes(
+    precio: float, cantidad: int, cliente: str | None = ""
+) -> dict[str, float]:
     """Calcula subtotal, descuento, IVA y total de una compra.
 
     El extra VIP solo aplica si la compra, ya con el descuento por
@@ -125,7 +132,7 @@ def calcular_importes(precio, cantidad, cliente=""):
     }
 
 
-def validar_venta(codigo, cantidad):
+def validar_venta(codigo: str | None, cantidad: int | None) -> str:
     """Regresa el motivo por el que la venta no procede, o "" si es valida."""
     if codigo is None or codigo == "":
         return "codigo vacio"
@@ -138,7 +145,7 @@ def validar_venta(codigo, cantidad):
     return ""
 
 
-def armar_ticket(venta):
+def armar_ticket(venta: Venta) -> str:
     """Arma el ticket en texto plano que se le entrega al cliente."""
     ticket = "TIENDA LA ESQUINA\n"
     ticket += "----------------------------\n"
@@ -152,7 +159,9 @@ def armar_ticket(venta):
     return ticket
 
 
-def registrar_venta(codigo, cantidad, cliente=""):
+def registrar_venta(
+    codigo: str, cantidad: int, cliente: str = ""
+) -> Venta | None:
     """Registra una venta: valida, cobra, descuenta stock y genera el ticket.
 
     Regresa el registro de la venta, o None si no procede (el motivo
@@ -184,7 +193,7 @@ def registrar_venta(codigo, cantidad, cliente=""):
     return venta
 
 
-def cotizar(codigo, cantidad):
+def cotizar(codigo: str, cantidad: int | None) -> float | None:
     """Calcula cuanto costaria una compra sin registrar la venta."""
     global ultimo_error
     if codigo not in INVENTARIO:
