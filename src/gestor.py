@@ -93,6 +93,41 @@ def buscarProducto(texto):
     return temp2
 
 
+def descuento_por_volumen(subtotal):
+    """Descuento segun el monto de la compra (10 %, 5 % o nada)."""
+    if subtotal >= UMBRAL_DESCUENTO_ALTO:
+        return subtotal * TASA_DESCUENTO_ALTO
+    if subtotal >= UMBRAL_DESCUENTO_MEDIO:
+        return subtotal * TASA_DESCUENTO_MEDIO
+    return 0
+
+
+def es_cliente_vip(cliente):
+    """Los clientes cuyo codigo empieza con VIP tienen descuento extra."""
+    return bool(cliente) and cliente.startswith(PREFIJO_VIP)
+
+
+def calcular_importes(precio, cantidad, cliente=""):
+    """Calcula subtotal, descuento, IVA y total de una compra.
+
+    El extra VIP solo aplica si la compra, ya con el descuento por
+    volumen, pasa de MONTO_MINIMO_VIP. El orden de las operaciones se
+    conserva igual que antes para no alterar los redondeos.
+    """
+    subtotal = precio * cantidad
+    descuento = descuento_por_volumen(subtotal)
+    if es_cliente_vip(cliente) and subtotal - descuento > MONTO_MINIMO_VIP:
+        descuento = descuento + subtotal * TASA_DESCUENTO_VIP
+    base = subtotal - descuento
+    impuesto = base * TASA_IVA
+    return {
+        "subtotal": subtotal,
+        "descuento": descuento,
+        "impuesto": impuesto,
+        "total": round(base + impuesto, 2),
+    }
+
+
 def registrar_venta(codigo, cantidad, cliente=""):
     """Registra una venta completa.
 
@@ -120,27 +155,11 @@ def registrar_venta(codigo, cantidad, cliente=""):
     else:
         ultimo_error = "codigo vacio"
         return None
-    # calculo del subtotal
-    aux = temp2["precio"] * cantidad
-    # descuentos por volumen de compra
-    desc = 0
-    if aux >= UMBRAL_DESCUENTO_ALTO:
-        desc = aux * TASA_DESCUENTO_ALTO
-    else:
-        if aux >= UMBRAL_DESCUENTO_MEDIO:
-            desc = aux * TASA_DESCUENTO_MEDIO
-        else:
-            desc = 0
-    # los clientes cuyo codigo empieza con VIP tienen un extra,
-    # pero solo si su compra (ya con descuento) pasa de cierto monto
-    if cliente != "" and cliente is not None:
-        if len(cliente) >= len(PREFIJO_VIP):
-            if cliente.startswith(PREFIJO_VIP):
-                if aux - desc > MONTO_MINIMO_VIP:
-                    desc = desc + aux * TASA_DESCUENTO_VIP
-    base = aux - desc
-    impuesto = base * TASA_IVA
-    total = round(base + impuesto, 2)
+    importes = calcular_importes(temp2["precio"], cantidad, cliente)
+    aux = importes["subtotal"]
+    desc = importes["descuento"]
+    impuesto = importes["impuesto"]
+    total = importes["total"]
     # descontar del inventario
     temp2["stock"] = temp2["stock"] - cantidad
     contadorVentas = contadorVentas + 1
@@ -180,14 +199,4 @@ def cotizar(codigo, cantidad):
     if cantidad is None or cantidad <= 0:
         ultimo_error = "cantidad invalida"
         return None
-    aux = INVENTARIO[codigo]["precio"] * cantidad
-    desc = 0
-    if aux >= UMBRAL_DESCUENTO_ALTO:
-        desc = aux * TASA_DESCUENTO_ALTO
-    else:
-        if aux >= UMBRAL_DESCUENTO_MEDIO:
-            desc = aux * TASA_DESCUENTO_MEDIO
-    base = aux - desc
-    total = base + base * TASA_IVA
-    return round(total, 2)
-
+    return calcular_importes(INVENTARIO[codigo]["precio"], cantidad)["total"]
