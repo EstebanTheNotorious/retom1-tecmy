@@ -1,0 +1,41 @@
+## pytest (línea base, código original)
+....................                                                     [100%]
+20 passed in 0.14s
+
+## ruff check src (línea base)
+src\almacen.py:1:1: UP009 [*] UTF-8 encoding declaration is unnecessary
+src\almacen.py:16:9: SIM115 Use a context manager for opening files
+src\almacen.py:30:9: SIM115 Use a context manager for opening files
+src\almacen.py:30:20: UP015 [*] Unnecessary mode argument
+src\almacen.py:48:5: N802 Function name `hayArchivo` should be lowercase
+src\almacen.py:50:5: SIM103 Return the condition `bool(os.path.exists(ruta))` directly
+src\gestor.py:1:1: UP009 [*] UTF-8 encoding declaration is unnecessary
+src\gestor.py:15:1: N816 Variable `contadorVentas` in global scope should not be mixedCase
+src\gestor.py:86:5: C901 `registrar_venta` is too complex (12 > 10)
+src\gestor.py:120:9: SIM108 Use ternary operator `desc = aux * 0.05 if aux >= 500 else 0` instead of `if`-`else`-block
+src\gestor.py:126:5: SIM102 Use a single `if` statement instead of nested `if` statements
+src\gestor.py:127:9: SIM102 Use a single `if` statement instead of nested `if` statements
+src\gestor.py:128:13: SIM102 Use a single `if` statement instead of nested `if` statements
+src\main.py:1:1: UP009 [*] UTF-8 encoding declaration is unnecessary
+src\main.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+src\main.py:21:5: C901 `menu` is too complex (17 > 10)
+src\reportes.py:1:1: UP009 [*] UTF-8 encoding declaration is unnecessary
+src\reportes.py:4:8: F401 [*] `os` imported but unused
+src\reportes.py:83:5: N802 Function name `reporteViejoCSV` should be lowercase
+src\reportes.py:86:9: SIM115 Use a context manager for opening files
+Found 20 errors.
+[*] 7 fixable with `--fix` (5 unsafe fixes available with `--fix --unsafe-fixes`).
+
+4	UP009 	[*] utf8-encoding-declaration
+3	SIM102	[ ] collapsible-if
+3	SIM115	[ ] open-file-without-context-manager
+2	C901  	[ ] complex-structure
+2	N802  	[ ] non-lowercase-function-name
+1	SIM108	[ ] if-else-assignment-to-same-variable
+1	N816  	[ ] mixed-case-variable-in-global-scope
+1	SIM103	[ ] needless-bool
+1	UP015 	[*] redundant-open-modes
+1	I001  	[*] unsorted-imports
+1	F401  	[*] unused-import
+Found 20 errors.
+[*] 7 fixable with `--fix` (5 unsafe fixes available with `--fix --unsafe-fixes`).
