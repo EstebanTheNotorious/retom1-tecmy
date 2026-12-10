@@ -29,7 +29,9 @@ ruff check src      # linter; la meta final es 0 errores
 cd src && python main.py   # app interactiva (opcional)
 ```
 
-En Windows el entorno virtual está en `.venv\Scripts\`.
+En Windows el entorno virtual está en `.venv\Scripts\`. Si `pytest` o `ruff`
+no aparecen en el PATH, usar `.venv/Scripts/python -m pytest` y
+`.venv/Scripts/ruff check src`. Nunca dar un cambio por bueno sin correr ambos.
 
 ## Reglas obligatorias
 
@@ -40,6 +42,30 @@ En Windows el entorno virtual está en `.venv\Scripts\`.
 3. El comportamiento observable no cambia: mismos valores de retorno, mismos
    textos impresos, mismo formato del ticket y del JSON.
 4. No agregar dependencias nuevas.
+5. **No silenciar el linter** con `# noqa` ni cambiando `pyproject.toml`:
+   cada aviso de ruff se corrige en el código.
+6. Cambios pequeños y revisables: si una petición abarca varias
+   refactorizaciones, proponer el orden y hacerlas una por una.
+
+## API pública que los tests usan (no renombrar ni cambiar firma)
+
+- `gestor.agregarProducto`, `gestor.buscarProducto` (se quedan en camelCase,
+  ya están exentas en `pyproject.toml`).
+- `gestor.reiniciar_sistema`, `eliminar_producto`, `actualizar_stock`,
+  `registrar_venta`, `cotizar`.
+- `gestor.INVENTARIO` (dict) y `gestor.VENTAS` (list): los tests los leen
+  directamente, así que deben seguir siendo variables de módulo.
+- `gestor.ultimo_error` y sus mensajes de texto.
+- `almacen.guardar_datos`, `almacen.cargar_datos` y la clave `"contador"`
+  del JSON (compatibilidad con `datos_ejemplo.json`).
+- `reportes.productos_stock_bajo`, `reporte_inventario`, `total_vendido`,
+  `mas_vendidos`.
+
+## Cuidado con los decimales
+
+Un test compara `cotizar(...)` con el total de `registrar_venta(...)` con `==`.
+No reordenar las operaciones de dinero ni mover los `round()`: mismo orden,
+mismo resultado.
 
 ## Convenciones de código
 
